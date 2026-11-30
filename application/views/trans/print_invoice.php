@@ -3,8 +3,15 @@ $month_name = date('F', mktime(0, 0, 0, (int) $tagihan->bulan, 1, (int) $tagihan
 $display_invoice_number = isset($invoice_number)
     ? $invoice_number
     : sprintf('INV %s_%s_%04d', $month_name, $tagihan->tahun, (int) $tagihan->id_tagihan);
-?>
 
+$periode_label = date('F Y', mktime(0, 0, 0, (int) $tagihan->bulan, 1, (int) $tagihan->tahun));
+$total_hadir = isset($rekap_absensi->total_hadir) ? (int) $rekap_absensi->total_hadir : 0;
+$total_izin  = isset($rekap_absensi->total_izin) ? (int) $rekap_absensi->total_izin : 0;
+$total_sakit = isset($rekap_absensi->total_sakit) ? (int) $rekap_absensi->total_sakit : 0;
+$total_alpha = isset($rekap_absensi->total_alpha) ? (int) $rekap_absensi->total_alpha : 0;
+$total_hari  = isset($rekap_absensi->total_hari) ? (int) $rekap_absensi->total_hari : 0;
+$is_kuota_lengkap = ($total_hadir >= 8);
+?>
 <!DOCTYPE html>
 <html lang="id">
 
@@ -38,11 +45,16 @@ $display_invoice_number = isset($invoice_number)
 
         .invoice-container {
             max-width: 800px;
-            margin: 0 auto;
+            margin: 0 auto 24px auto;
             background: #fff;
             padding: 40px;
             box-shadow: 0 4px 25px rgba(208, 98, 88, 0.12);
             border-radius: 12px;
+        }
+
+        .page-break {
+            page-break-before: always;
+            break-before: page;
         }
 
         .header {
@@ -96,7 +108,7 @@ $display_invoice_number = isset($invoice_number)
             color: var(--primary-color);
             font-size: 14px;
             margin-top: 5px;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .details-section {
@@ -145,7 +157,7 @@ $display_invoice_number = isset($invoice_number)
         .invoice-table th {
             background: var(--primary-color);
             color: #fff;
-            padding: 14px 15px;
+            padding: 12px 14px;
             text-align: left;
             font-size: 12px;
             text-transform: uppercase;
@@ -159,31 +171,17 @@ $display_invoice_number = isset($invoice_number)
 
         .invoice-table th:last-child {
             border-radius: 0 8px 0 0;
-            text-align: right;
-        }
-
-        .invoice-table td:last-child {
-            text-align: right;
         }
 
         .invoice-table td {
-            padding: 16px 15px;
+            padding: 13px 14px;
             border-bottom: 1px solid var(--border-color);
-            font-size: 14px;
+            font-size: 13px;
+            color: var(--text-dark);
         }
 
         .invoice-table tr:hover {
             background: var(--bg-light);
-        }
-
-        .prorata-badge {
-            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
-            color: #fff;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-            margin-left: 10px;
         }
 
         .totals {
@@ -214,9 +212,9 @@ $display_invoice_number = isset($invoice_number)
 
         .status-badge {
             display: inline-block;
-            padding: 6px 16px;
+            padding: 5px 14px;
             border-radius: 20px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.3px;
@@ -241,6 +239,55 @@ $display_invoice_number = isset($invoice_number)
             background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
             color: #fff;
         }
+
+        /* Attendance Recap Page Styles */
+        .attendance-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .summary-box {
+            border-radius: 8px;
+            padding: 12px 8px;
+            text-align: center;
+            color: #fff;
+        }
+
+        .summary-box .count {
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .summary-box .label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-top: 4px;
+        }
+
+        .bg-hadir { background: #27ae60; }
+        .bg-izin  { background: #f39c12; }
+        .bg-sakit { background: #16a085; }
+        .bg-alpha { background: #e74c3c; }
+        .bg-total { background: #3498db; }
+
+        .att-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .att-hadir { background: #27ae60; }
+        .att-izin  { background: #f39c12; }
+        .att-sakit { background: #16a085; }
+        .att-alpha { background: #e74c3c; }
 
         .footer {
             margin-top: 40px;
@@ -313,6 +360,8 @@ $display_invoice_number = isset($invoice_number)
             .invoice-container {
                 box-shadow: none;
                 border-radius: 0;
+                margin-bottom: 0;
+                padding: 20px;
             }
 
             .action-buttons {
@@ -340,121 +389,229 @@ $display_invoice_number = isset($invoice_number)
         </button>
     </div>
 
-    <div class="invoice-container">
-        <div class="header">
-            <div class="logo-section">
-                <div class="logo-icon">
-                    <!-- English Hub Castle Logo -->
-                    <img src="<?= base_url('assets/images/english-hub.png') ?>" alt="English Hub Logo" width="200" height="70">
+    <div id="pdf-content">
+        <!-- PAGE 1: INVOICE -->
+        <div class="invoice-container">
+            <div class="header">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <img src="<?= base_url('assets/images/english-hub.png') ?>" alt="English Hub Logo" width="200" height="70">
+                    </div>
                 </div>
+                <div class="invoice-title">
+                    <h2>INVOICE</h2>
+                    <div class="invoice-number"><?= html_escape($display_invoice_number) ?></div>
+                </div>
+            </div>
 
+            <div class="details-section">
+                <div class="bill-to">
+                    <div class="section-title">Tagihan Kepada</div>
+                    <p class="name"><?= html_escape($tagihan->nama_anak) ?></p>
+                    <p>Orang Tua: <?= html_escape($tagihan->nama_ortu) ?></p>
+                    <p>No. HP: <?= html_escape($tagihan->no_hp) ?></p>
+                    <p><?= html_escape($tagihan->alamat_ortu) ?></p>
+                    <?php if ($tagihan->email) : ?>
+                        <p><?= html_escape($tagihan->email) ?></p>
+                    <?php endif; ?>
+                </div>
+                <div class="invoice-info">
+                    <div class="section-title">Info Invoice</div>
+                    <p><strong>Tanggal:</strong> <?= date('d F Y') ?></p>
+                    <p><strong>Periode:</strong> <?= html_escape($periode_label) ?></p>
+                    <?php if ($tagihan->metode_pembayaran) : ?>
+                        <p><strong>Metode Pembayaran:</strong> <?= html_escape($tagihan->metode_pembayaran) ?></p>
+                    <?php endif; ?>
+                    <p><strong>Status:</strong>
+                        <?php
+                        $status_class = 'status-pending';
+                        if ($tagihan->status_bayar == 'Paid') $status_class = 'status-paid';
+                        elseif ($tagihan->status_bayar == 'Late') $status_class = 'status-late';
+                        elseif ($tagihan->status_bayar == 'Refund') $status_class = 'status-refund';
+                        ?>
+                        <span class="status-badge <?= $status_class ?>"><?= html_escape($tagihan->status_bayar) ?></span>
+                    </p>
+                    <?php if ($tagihan->tgl_bayar && $tagihan->status_bayar == 'Paid') : ?>
+                        <p><strong>Tgl Bayar:</strong> <?= date('d-m-Y', strtotime($tagihan->tgl_bayar)) ?></p>
+                    <?php endif; ?>
+                </div>
             </div>
-            <div class="invoice-title">
-                <h2>INVOICE</h2>
-                <div class="invoice-number"><?= html_escape($display_invoice_number) ?></div>
-            </div>
-        </div>
 
-        <div class="details-section">
-            <div class="bill-to">
-                <div class="section-title">Tagihan Kepada</div>
-                <p class="name"><?= $tagihan->nama_anak ?></p>
-                <p>Orang Tua: <?= $tagihan->nama_ortu ?></p>
-                <p>No. HP: <?= $tagihan->no_hp ?></p>
-                <p><?= $tagihan->alamat_ortu ?></p>
-                <?php if ($tagihan->email) : ?>
-                    <p><?= $tagihan->email ?></p>
-                <?php endif; ?>
-            </div>
-            <div class="invoice-info">
-                <div class="section-title">Info Invoice</div>
-                <p><strong>Tanggal:</strong> <?= date('d F Y') ?></p>
-                <p><strong>Periode:</strong> <?= date('F Y', mktime(0, 0, 0, $tagihan->bulan, 1, $tagihan->tahun)) ?></p>
-                <?php if ($tagihan->metode_pembayaran) : ?>
-                    <p><strong>Metode Pembayaran:</strong> <?= $tagihan->metode_pembayaran ?></p>
-                <?php endif; ?>
-                <p><strong>Status:</strong>
-                    <?php
-                    $status_class = 'status-pending';
-                    if ($tagihan->status_bayar == 'Paid') $status_class = 'status-paid';
-                    elseif ($tagihan->status_bayar == 'Late') $status_class = 'status-late';
-                    elseif ($tagihan->status_bayar == 'Refund') $status_class = 'status-refund';
-                    ?>
-                    <span class="status-badge <?= $status_class ?>"><?= $tagihan->status_bayar ?></span>
-                </p>
-                <?php if ($tagihan->tgl_bayar && $tagihan->status_bayar == 'Paid') : ?>
-                    <p><strong>Tgl Bayar:</strong> <?= date('d-m-Y', strtotime($tagihan->tgl_bayar)) ?></p>
-                <?php endif; ?>
-            </div>
-        </div>
-
-        <table class="invoice-table">
-            <thead>
-                <tr>
-                    <th style="width: 40%;">Deskripsi</th>
-                    <th style="width: 20%; text-align: right;">Harga</th>
-                    <th style="width: 20%; text-align: right;">Diskon</th>
-                    <th style="width: 20%; text-align: right;">Subtotal</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php
-                $total_biaya_dasar = 0;
-                $total_diskon = 0;
-                foreach ($items as $item) {
-                    $total_biaya_dasar += $item->nilai_biaya;
-                    $total_diskon += $item->nilai_diskon;
-                ?>
+            <table class="invoice-table">
+                <thead>
                     <tr>
-                        <td>
-                            <div style="font-weight: 700; color: var(--text-dark);"><?= $item->tipe_biaya ?></div>
-                            <div style="font-size: 12px; color: var(--text-muted);"><?= $item->keterangan ?: 'No description' ?></div>
-                        </td>
-                        <td style="text-align: right;">
-                            Rp <?= number_format($item->nilai_biaya, 0, ',', '.') ?>
-                        </td>
-                        <td style="text-align: right; color: var(--primary-color);">
-                            <?php if ($item->nilai_diskon > 0) : ?>
-                                -Rp <?= number_format($item->nilai_diskon, 0, ',', '.') ?>
-                                <div style="font-size: 10px;"><?= $item->tipe_diskon ?></div>
-                            <?php else : ?>
-                                -
-                            <?php endif; ?>
-                        </td>
-                        <td style="text-align: right; font-weight: 700;">
-                            Rp <?= number_format($item->subtotal, 0, ',', '.') ?>
-                        </td>
+                        <th style="width: 40%;">Deskripsi</th>
+                        <th style="width: 20%; text-align: right;">Harga</th>
+                        <th style="width: 20%; text-align: right;">Diskon</th>
+                        <th style="width: 20%; text-align: right;">Subtotal</th>
                     </tr>
-                <?php } ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php
+                    $total_biaya_dasar = 0;
+                    $total_diskon = 0;
+                    foreach ($items as $item) {
+                        $total_biaya_dasar += $item->nilai_biaya;
+                        $total_diskon += $item->nilai_diskon;
+                    ?>
+                        <tr>
+                            <td>
+                                <div style="font-weight: 700; color: var(--text-dark);"><?= html_escape($item->tipe_biaya) ?></div>
+                                <div style="font-size: 12px; color: var(--text-muted);"><?= html_escape($item->keterangan ?: 'No description') ?></div>
+                            </td>
+                            <td style="text-align: right;">
+                                Rp <?= number_format($item->nilai_biaya, 0, ',', '.') ?>
+                            </td>
+                            <td style="text-align: right; color: var(--primary-color);">
+                                <?php if ($item->nilai_diskon > 0) : ?>
+                                    -Rp <?= number_format($item->nilai_diskon, 0, ',', '.') ?>
+                                    <div style="font-size: 10px;"><?= html_escape($item->tipe_diskon) ?></div>
+                                <?php else : ?>
+                                    -
+                                <?php endif; ?>
+                            </td>
+                            <td style="text-align: right; font-weight: 700;">
+                                Rp <?= number_format($item->subtotal, 0, ',', '.') ?>
+                            </td>
+                        </tr>
+                    <?php } ?>
+                </tbody>
+            </table>
 
-        <div class="totals">
-            <?php if ($total_diskon > 0) : ?>
-                <div class="totals-row">
-                    <span class="label">Total Harga</span>
-                    <span class="value">Rp <?= number_format($total_biaya_dasar, 0, ',', '.') ?></span>
+            <div class="totals">
+                <?php if ($total_diskon > 0) : ?>
+                    <div class="totals-row">
+                        <span class="label">Total Harga</span>
+                        <span class="value">Rp <?= number_format($total_biaya_dasar, 0, ',', '.') ?></span>
+                    </div>
+                    <div class="totals-row">
+                        <span class="label">Total Diskon</span>
+                        <span class="value" style="color: var(--primary-color);">-Rp <?= number_format($total_diskon, 0, ',', '.') ?></span>
+                    </div>
+                <?php endif; ?>
+                <div class="totals-row grand-total">
+                    <span class="label">Total Tagihan</span>
+                    <span class="value">Rp <?= number_format($tagihan->jumlah, 0, ',', '.') ?></span>
                 </div>
-                <div class="totals-row">
-                    <span class="label">Total Diskon</span>
-                    <span class="value" style="color: var(--primary-color);">-Rp <?= number_format($total_diskon, 0, ',', '.') ?></span>
-                </div>
-            <?php endif; ?>
-            <div class="totals-row grand-total">
-                <span class="label">Total Tagihan</span>
-                <span class="value">Rp <?= number_format($tagihan->jumlah, 0, ',', '.') ?></span>
+            </div>
+
+            <div class="footer">
+                <p>Terima kasih telah mempercayakan pendidikan putra-putri Anda kepada kami.</p>
+                <p style="margin-top: 5px;"><?= isset($apk->nama_instansi) ? html_escape($apk->nama_instansi) : 'English Hub' ?> - Take Your English to The Next Level</p>
             </div>
         </div>
 
-        <div class="footer">
-            <p>Terima kasih telah mempercayakan pendidikan putra-putri Anda kepada kami.</p>
-            <p style="margin-top: 5px;"><?= isset($apk->nama_instansi) ? $apk->nama_instansi : 'English Hub' ?> - Take Your English to The Next Level</p>
+        <!-- PAGE 2: ATTENDANCE RECAP -->
+        <div class="invoice-container page-break">
+            <div class="header">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <img src="<?= base_url('assets/images/english-hub.png') ?>" alt="English Hub Logo" width="200" height="70">
+                    </div>
+                </div>
+                <div class="invoice-title">
+                    <h2 style="font-size: 24px;">ATTENDANCE RECAP</h2>
+                    <div class="invoice-number"><?= html_escape($display_invoice_number) ?></div>
+                </div>
+            </div>
+
+            <div class="details-section">
+                <div class="bill-to">
+                    <div class="section-title">Data Siswa</div>
+                    <p class="name"><?= html_escape($tagihan->nama_anak) ?></p>
+                    <p>Orang Tua: <?= html_escape($tagihan->nama_ortu) ?></p>
+                    <p>Kelas: <?= html_escape($tagihan->nama_kelas ?: '-') ?></p>
+                </div>
+                <div class="invoice-info">
+                    <div class="section-title">Periode & Status Kuota</div>
+                    <p><strong>Periode:</strong> <?= html_escape($periode_label) ?></p>
+                    <p><strong>Status Kuota:</strong>
+                        <span class="status-badge <?= $is_kuota_lengkap ? 'status-paid' : 'status-late' ?>">
+                            <?= $is_kuota_lengkap ? 'LENGKAP' : 'BELUM LENGKAP' ?> (<?= $total_hadir ?>/8 Sesi)
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="attendance-summary-grid">
+                <div class="summary-box bg-hadir">
+                    <div class="count"><?= $total_hadir ?></div>
+                    <div class="label">Hadir (Sesi)</div>
+                </div>
+                <div class="summary-box bg-izin">
+                    <div class="count"><?= $total_izin ?></div>
+                    <div class="label">Izin</div>
+                </div>
+                <div class="summary-box bg-sakit">
+                    <div class="count"><?= $total_sakit ?></div>
+                    <div class="label">Sakit</div>
+                </div>
+                <div class="summary-box bg-alpha">
+                    <div class="count"><?= $total_alpha ?></div>
+                    <div class="label">Alpha</div>
+                </div>
+                <div class="summary-box bg-total">
+                    <div class="count"><?= $total_hari ?></div>
+                    <div class="label">Total Hari</div>
+                </div>
+            </div>
+
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th style="width: 7%; text-align: center;">No</th>
+                        <th style="width: 16%;">Tanggal</th>
+                        <th style="width: 13%;">Hari</th>
+                        <th style="width: 24%;">Guru Pengajar</th>
+                        <th style="width: 11%; text-align: center;">Durasi</th>
+                        <th style="width: 13%; text-align: center;">Status</th>
+                        <th style="width: 16%; text-align: left;">Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($absensi)) : ?>
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                                Belum ada data absensi untuk periode <?= html_escape($periode_label) ?>.
+                            </td>
+                        </tr>
+                    <?php else : ?>
+                        <?php
+                        $nama_hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                        $no = 1;
+                        foreach ($absensi as $a) :
+                            $day_num = (int) date('w', strtotime($a->tanggal));
+                            $att_class = 'att-hadir';
+                            if ($a->status_hadir === 'Izin') $att_class = 'att-izin';
+                            elseif ($a->status_hadir === 'Sakit') $att_class = 'att-sakit';
+                            elseif ($a->status_hadir === 'Alpha') $att_class = 'att-alpha';
+                        ?>
+                            <tr>
+                                <td style="text-align: center;"><?= $no++ ?></td>
+                                <td><?= date('d/m/Y', strtotime($a->tanggal)) ?></td>
+                                <td><?= $nama_hari[$day_num] ?></td>
+                                <td><?= html_escape($a->nama_guru ?: '-') ?></td>
+                                <td style="text-align: center;"><?= (int) ($a->jumlah_sesi ?: 1) ?> Sesi</td>
+                                <td style="text-align: center;">
+                                    <span class="att-badge <?= $att_class ?>"><?= html_escape($a->status_hadir) ?></span>
+                                </td>
+                                <td style="text-align: left;"><?= html_escape($a->keterangan ?: '-') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+
+            <div class="footer">
+                <p>Rekap kehadiran ini dihasilkan secara otomatis oleh sistem berdasarkan periode tagihan <?= html_escape($periode_label) ?>.</p>
+                <p style="margin-top: 5px;"><?= isset($apk->nama_instansi) ? html_escape($apk->nama_instansi) : 'English Hub' ?> - Take Your English to The Next Level</p>
+            </div>
         </div>
     </div>
 
     <script>
         function savePDF() {
-            const element = document.querySelector('.invoice-container');
+            const element = document.getElementById('pdf-content');
             const invoiceFilename = <?= json_encode($display_invoice_number . '.pdf') ?>;
             const opt = {
                 margin: 10,
@@ -472,6 +629,9 @@ $display_invoice_number = isset($invoice_number)
                     unit: 'mm',
                     format: 'a4',
                     orientation: 'portrait'
+                },
+                pagebreak: {
+                    mode: ['css', 'legacy']
                 }
             };
 
