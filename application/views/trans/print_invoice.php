@@ -24,7 +24,6 @@ $is_kuota_lengkap = ($total_hadir >= 8);
         :root {
             --primary-color: #D34A4A;
             --primary-dark: #B54A40;
-            --primary-light: #D34A4A;
             --text-dark: #2D2D2D;
             --text-muted: #666666;
             --bg-light: #FDF8F7;
@@ -41,57 +40,33 @@ $is_kuota_lengkap = ($total_hadir >= 8);
             font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: var(--bg-light);
             padding: 20px;
+            color: var(--text-dark);
+        }
+
+        #pdf-content {
+            max-width: 740px;
+            margin: 0 auto;
         }
 
         .invoice-container {
-            max-width: 800px;
-            margin: 0 auto 24px auto;
-            background: #fff;
-            padding: 40px;
-            box-shadow: 0 4px 25px rgba(208, 98, 88, 0.12);
-            border-radius: 12px;
-        }
-
-        .page-break {
-            page-break-before: always;
-            break-before: page;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            border-bottom: 3px solid var(--primary-color);
-            padding-bottom: 20px;
-            margin-bottom: 30px;
-        }
-
-        .logo-section {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .logo-icon {
-            width: 50px;
-            height: 50px;
-        }
-
-        .logo-icon svg {
             width: 100%;
-            height: 100%;
+            background: #fff;
+            padding: 28px 34px;
+            box-shadow: 0 4px 25px rgba(208, 98, 88, 0.12);
+            border-radius: 10px;
+            margin-bottom: 20px;
         }
 
-        .logo-text h1 {
-            color: var(--text-dark);
-            font-size: 26px;
-            font-weight: 800;
-            margin-bottom: 2px;
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 3px solid var(--primary-color);
+            margin-bottom: 22px;
         }
 
-        .logo-text p {
-            color: var(--text-muted);
-            font-size: 12px;
+        .header-table td {
+            padding-bottom: 14px;
+            vertical-align: middle;
         }
 
         .invoice-title {
@@ -100,173 +75,139 @@ $is_kuota_lengkap = ($total_hadir >= 8);
 
         .invoice-title h2 {
             color: var(--text-dark);
-            font-size: 32px;
-            font-weight: 300;
+            font-size: 28px;
+            font-weight: 400;
+            line-height: 1.1;
         }
 
         .invoice-title .invoice-number {
             color: var(--primary-color);
-            font-size: 14px;
-            margin-top: 5px;
+            font-size: 13px;
+            margin-top: 4px;
             font-weight: 700;
         }
 
-        .details-section {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 30px;
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 22px;
         }
 
-        .bill-to,
-        .invoice-info {
-            width: 48%;
+        .details-table td {
+            width: 50%;
+            vertical-align: top;
+            font-size: 13px;
+            line-height: 1.65;
         }
 
         .section-title {
             color: var(--primary-color);
-            font-size: 12px;
+            font-size: 11px;
             text-transform: uppercase;
             font-weight: 700;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
             letter-spacing: 0.5px;
         }
 
-        .bill-to p,
-        .invoice-info p {
-            color: var(--text-dark);
-            font-size: 14px;
-            line-height: 1.8;
-        }
-
-        .bill-to .name {
-            font-size: 18px;
+        .bill-to-name {
+            font-size: 16px;
             font-weight: 700;
             color: var(--text-dark);
         }
 
-        .invoice-info {
+        .invoice-info-cell {
             text-align: right;
         }
 
         .invoice-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
 
         .invoice-table th {
             background: var(--primary-color);
             color: #fff;
-            padding: 12px 14px;
+            padding: 10px 12px;
             text-align: left;
-            font-size: 12px;
+            font-size: 11px;
             text-transform: uppercase;
             font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        .invoice-table th:first-child {
-            border-radius: 8px 0 0 0;
-        }
-
-        .invoice-table th:last-child {
-            border-radius: 0 8px 0 0;
+            letter-spacing: 0.4px;
         }
 
         .invoice-table td {
-            padding: 13px 14px;
+            padding: 10px 12px;
             border-bottom: 1px solid var(--border-color);
-            font-size: 13px;
+            font-size: 12.5px;
             color: var(--text-dark);
+            vertical-align: middle;
         }
 
-        .invoice-table tr:hover {
-            background: var(--bg-light);
-        }
-
-        .totals {
-            width: 300px;
+        .totals-table {
+            width: 280px;
             margin-left: auto;
+            border-collapse: collapse;
         }
 
-        .totals-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
+        .totals-table td {
+            padding: 7px 4px;
+            font-size: 13px;
             border-bottom: 1px solid var(--border-color);
         }
 
-        .totals-row.grand-total {
+        .totals-table tr.grand-total td {
             border-bottom: none;
             border-top: 2px solid var(--text-dark);
-            margin-top: 10px;
-            padding-top: 15px;
-        }
-
-        .totals-row.grand-total .label,
-        .totals-row.grand-total .value {
-            font-size: 18px;
+            padding-top: 10px;
+            font-size: 16px;
             font-weight: 700;
             color: var(--primary-color);
         }
 
         .status-badge {
             display: inline-block;
-            padding: 5px 14px;
-            border-radius: 20px;
-            font-size: 11px;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 10.5px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.3px;
         }
 
-        .status-paid {
-            background: linear-gradient(135deg, #4caf50 0%, #43a047 100%);
-            color: #fff;
+        .status-paid { background: #4caf50; color: #fff; }
+        .status-pending { background: var(--primary-color); color: #fff; }
+        .status-late { background: #ff9800; color: #fff; }
+        .status-refund { background: #2196f3; color: #fff; }
+
+        /* Summary Cards pakai HTML Table agar 100% sejajar di html2canvas */
+        .summary-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 8px 0;
+            margin: 0 -8px 18px -8px;
         }
 
-        .status-pending {
-            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
-            color: #fff;
-        }
-
-        .status-late {
-            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
-            color: #fff;
-        }
-
-        .status-refund {
-            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
-            color: #fff;
-        }
-
-        /* Attendance Recap Page Styles */
-        .attendance-summary-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 10px;
-            margin-bottom: 24px;
-        }
-
-        .summary-box {
+        .summary-cell {
+            width: 20%;
             border-radius: 8px;
-            padding: 12px 8px;
+            padding: 10px 6px;
             text-align: center;
             color: #fff;
         }
 
-        .summary-box .count {
-            font-size: 20px;
+        .summary-cell .count {
+            font-size: 18px;
             font-weight: 800;
             line-height: 1.2;
         }
 
-        .summary-box .label {
-            font-size: 10px;
+        .summary-cell .label {
+            font-size: 9.5px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.4px;
-            margin-top: 4px;
+            letter-spacing: 0.3px;
+            margin-top: 3px;
         }
 
         .bg-hadir { background: #27ae60; }
@@ -277,9 +218,9 @@ $is_kuota_lengkap = ($total_hadir >= 8);
 
         .att-badge {
             display: inline-block;
-            padding: 3px 10px;
-            border-radius: 12px;
-            font-size: 11px;
+            padding: 2px 9px;
+            border-radius: 10px;
+            font-size: 10.5px;
             font-weight: 700;
             color: #fff;
         }
@@ -289,19 +230,30 @@ $is_kuota_lengkap = ($total_hadir >= 8);
         .att-sakit { background: #16a085; }
         .att-alpha { background: #e74c3c; }
 
+        /* Compact table khusus absensi agar 8-10 baris muat 1 halaman A4 */
+        .att-table th {
+            padding: 8px 8px;
+            font-size: 10.5px;
+        }
+
+        .att-table td {
+            padding: 7px 8px;
+            font-size: 11.5px;
+        }
+
         .footer {
-            margin-top: 40px;
-            padding-top: 20px;
+            margin-top: 24px;
+            padding-top: 14px;
             border-top: 1px solid var(--border-color);
             text-align: center;
             color: var(--text-muted);
-            font-size: 12px;
+            font-size: 11px;
         }
 
         .footer p:last-child {
             color: var(--primary-color);
             font-weight: 600;
-            margin-top: 5px;
+            margin-top: 4px;
         }
 
         .action-buttons {
@@ -314,40 +266,28 @@ $is_kuota_lengkap = ($total_hadir >= 8);
         }
 
         .action-btn {
-            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            background: var(--primary-color);
             color: #fff;
             border: none;
-            padding: 12px 25px;
+            padding: 11px 22px;
             border-radius: 25px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
             box-shadow: 0 4px 15px rgba(208, 98, 88, 0.35);
-            transition: all 0.3s ease;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
-        .action-btn:hover {
-            background: linear-gradient(135deg, var(--primary-dark) 0%, #9E3F35 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(208, 98, 88, 0.45);
-        }
-
         .action-btn.pdf-btn {
-            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            background: #1976d2;
             box-shadow: 0 4px 15px rgba(33, 150, 243, 0.35);
         }
 
-        .action-btn.pdf-btn:hover {
-            background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
-            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.45);
-        }
-
         .action-btn svg {
-            width: 18px;
-            height: 18px;
+            width: 17px;
+            height: 17px;
             fill: currentColor;
         }
 
@@ -357,11 +297,20 @@ $is_kuota_lengkap = ($total_hadir >= 8);
                 padding: 0;
             }
 
+            #pdf-content {
+                max-width: 100%;
+            }
+
             .invoice-container {
                 box-shadow: none;
                 border-radius: 0;
                 margin-bottom: 0;
-                padding: 20px;
+                padding: 15px 20px;
+            }
+
+            .html2pdf__page-break {
+                page-break-before: always;
+                break-before: page;
             }
 
             .action-buttons {
@@ -369,7 +318,6 @@ $is_kuota_lengkap = ($total_hadir >= 8);
             }
         }
     </style>
-    <!-- html2pdf.js Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 
@@ -392,50 +340,52 @@ $is_kuota_lengkap = ($total_hadir >= 8);
     <div id="pdf-content">
         <!-- PAGE 1: INVOICE -->
         <div class="invoice-container">
-            <div class="header">
-                <div class="logo-section">
-                    <div class="logo-icon">
-                        <img src="<?= base_url('assets/images/english-hub.png') ?>" alt="English Hub Logo" width="200" height="70">
-                    </div>
-                </div>
-                <div class="invoice-title">
-                    <h2>INVOICE</h2>
-                    <div class="invoice-number"><?= html_escape($display_invoice_number) ?></div>
-                </div>
-            </div>
+            <table class="header-table">
+                <tr>
+                    <td>
+                        <img src="<?= base_url('assets/images/english-hub.png') ?>" alt="English Hub Logo" style="height: 56px; width: auto;">
+                    </td>
+                    <td class="invoice-title">
+                        <h2>INVOICE</h2>
+                        <div class="invoice-number"><?= html_escape($display_invoice_number) ?></div>
+                    </td>
+                </tr>
+            </table>
 
-            <div class="details-section">
-                <div class="bill-to">
-                    <div class="section-title">Tagihan Kepada</div>
-                    <p class="name"><?= html_escape($tagihan->nama_anak) ?></p>
-                    <p>Orang Tua: <?= html_escape($tagihan->nama_ortu) ?></p>
-                    <p>No. HP: <?= html_escape($tagihan->no_hp) ?></p>
-                    <p><?= html_escape($tagihan->alamat_ortu) ?></p>
-                    <?php if ($tagihan->email) : ?>
-                        <p><?= html_escape($tagihan->email) ?></p>
-                    <?php endif; ?>
-                </div>
-                <div class="invoice-info">
-                    <div class="section-title">Info Invoice</div>
-                    <p><strong>Tanggal:</strong> <?= date('d F Y') ?></p>
-                    <p><strong>Periode:</strong> <?= html_escape($periode_label) ?></p>
-                    <?php if ($tagihan->metode_pembayaran) : ?>
-                        <p><strong>Metode Pembayaran:</strong> <?= html_escape($tagihan->metode_pembayaran) ?></p>
-                    <?php endif; ?>
-                    <p><strong>Status:</strong>
-                        <?php
-                        $status_class = 'status-pending';
-                        if ($tagihan->status_bayar == 'Paid') $status_class = 'status-paid';
-                        elseif ($tagihan->status_bayar == 'Late') $status_class = 'status-late';
-                        elseif ($tagihan->status_bayar == 'Refund') $status_class = 'status-refund';
-                        ?>
-                        <span class="status-badge <?= $status_class ?>"><?= html_escape($tagihan->status_bayar) ?></span>
-                    </p>
-                    <?php if ($tagihan->tgl_bayar && $tagihan->status_bayar == 'Paid') : ?>
-                        <p><strong>Tgl Bayar:</strong> <?= date('d-m-Y', strtotime($tagihan->tgl_bayar)) ?></p>
-                    <?php endif; ?>
-                </div>
-            </div>
+            <table class="details-table">
+                <tr>
+                    <td>
+                        <div class="section-title">Tagihan Kepada</div>
+                        <div class="bill-to-name"><?= html_escape($tagihan->nama_anak) ?></div>
+                        <div>Orang Tua: <?= html_escape($tagihan->nama_ortu) ?></div>
+                        <div>No. HP: <?= html_escape($tagihan->no_hp) ?></div>
+                        <div><?= html_escape($tagihan->alamat_ortu) ?></div>
+                        <?php if ($tagihan->email) : ?>
+                            <div><?= html_escape($tagihan->email) ?></div>
+                        <?php endif; ?>
+                    </td>
+                    <td class="invoice-info-cell">
+                        <div class="section-title">Info Invoice</div>
+                        <div><strong>Tanggal:</strong> <?= date('d F Y') ?></div>
+                        <div><strong>Periode:</strong> <?= html_escape($periode_label) ?></div>
+                        <?php if ($tagihan->metode_pembayaran) : ?>
+                            <div><strong>Metode Pembayaran:</strong> <?= html_escape($tagihan->metode_pembayaran) ?></div>
+                        <?php endif; ?>
+                        <div style="margin-top: 2px;"><strong>Status:</strong>
+                            <?php
+                            $status_class = 'status-pending';
+                            if ($tagihan->status_bayar == 'Paid') $status_class = 'status-paid';
+                            elseif ($tagihan->status_bayar == 'Late') $status_class = 'status-late';
+                            elseif ($tagihan->status_bayar == 'Refund') $status_class = 'status-refund';
+                            ?>
+                            <span class="status-badge <?= $status_class ?>"><?= html_escape($tagihan->status_bayar) ?></span>
+                        </div>
+                        <?php if ($tagihan->tgl_bayar && $tagihan->status_bayar == 'Paid') : ?>
+                            <div><strong>Tgl Bayar:</strong> <?= date('d-m-Y', strtotime($tagihan->tgl_bayar)) ?></div>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            </table>
 
             <table class="invoice-table">
                 <thead>
@@ -457,7 +407,7 @@ $is_kuota_lengkap = ($total_hadir >= 8);
                         <tr>
                             <td>
                                 <div style="font-weight: 700; color: var(--text-dark);"><?= html_escape($item->tipe_biaya) ?></div>
-                                <div style="font-size: 12px; color: var(--text-muted);"><?= html_escape($item->keterangan ?: 'No description') ?></div>
+                                <div style="font-size: 11px; color: var(--text-muted);"><?= html_escape($item->keterangan ?: 'No description') ?></div>
                             </td>
                             <td style="text-align: right;">
                                 Rp <?= number_format($item->nilai_biaya, 0, ',', '.') ?>
@@ -478,100 +428,106 @@ $is_kuota_lengkap = ($total_hadir >= 8);
                 </tbody>
             </table>
 
-            <div class="totals">
+            <table class="totals-table">
                 <?php if ($total_diskon > 0) : ?>
-                    <div class="totals-row">
-                        <span class="label">Total Harga</span>
-                        <span class="value">Rp <?= number_format($total_biaya_dasar, 0, ',', '.') ?></span>
-                    </div>
-                    <div class="totals-row">
-                        <span class="label">Total Diskon</span>
-                        <span class="value" style="color: var(--primary-color);">-Rp <?= number_format($total_diskon, 0, ',', '.') ?></span>
-                    </div>
+                    <tr>
+                        <td>Total Harga</td>
+                        <td style="text-align: right;">Rp <?= number_format($total_biaya_dasar, 0, ',', '.') ?></td>
+                    </tr>
+                    <tr>
+                        <td>Total Diskon</td>
+                        <td style="text-align: right; color: var(--primary-color);">-Rp <?= number_format($total_diskon, 0, ',', '.') ?></td>
+                    </tr>
                 <?php endif; ?>
-                <div class="totals-row grand-total">
-                    <span class="label">Total Tagihan</span>
-                    <span class="value">Rp <?= number_format($tagihan->jumlah, 0, ',', '.') ?></span>
-                </div>
-            </div>
+                <tr class="grand-total">
+                    <td>Total Tagihan</td>
+                    <td style="text-align: right;">Rp <?= number_format($tagihan->jumlah, 0, ',', '.') ?></td>
+                </tr>
+            </table>
 
             <div class="footer">
                 <p>Terima kasih telah mempercayakan pendidikan putra-putri Anda kepada kami.</p>
-                <p style="margin-top: 5px;"><?= isset($apk->nama_instansi) ? html_escape($apk->nama_instansi) : 'English Hub' ?> - Take Your English to The Next Level</p>
+                <p><?= isset($apk->nama_instansi) ? html_escape($apk->nama_instansi) : 'English Hub' ?> - Take Your English to The Next Level</p>
             </div>
         </div>
 
+        <div class="html2pdf__page-break"></div>
+
         <!-- PAGE 2: ATTENDANCE RECAP -->
-        <div class="invoice-container page-break">
-            <div class="header">
-                <div class="logo-section">
-                    <div class="logo-icon">
-                        <img src="<?= base_url('assets/images/english-hub.png') ?>" alt="English Hub Logo" width="200" height="70">
-                    </div>
-                </div>
-                <div class="invoice-title">
-                    <h2 style="font-size: 24px;">ATTENDANCE RECAP</h2>
-                    <div class="invoice-number"><?= html_escape($display_invoice_number) ?></div>
-                </div>
-            </div>
+        <div class="invoice-container" style="margin-bottom: 0;">
+            <table class="header-table">
+                <tr>
+                    <td>
+                        <img src="<?= base_url('assets/images/english-hub.png') ?>" alt="English Hub Logo" style="height: 56px; width: auto;">
+                    </td>
+                    <td class="invoice-title">
+                        <h2 style="font-size: 22px;">ATTENDANCE RECAP</h2>
+                        <div class="invoice-number"><?= html_escape($display_invoice_number) ?></div>
+                    </td>
+                </tr>
+            </table>
 
-            <div class="details-section">
-                <div class="bill-to">
-                    <div class="section-title">Data Siswa</div>
-                    <p class="name"><?= html_escape($tagihan->nama_anak) ?></p>
-                    <p>Orang Tua: <?= html_escape($tagihan->nama_ortu) ?></p>
-                    <p>Kelas: <?= html_escape($tagihan->nama_kelas ?: '-') ?></p>
-                </div>
-                <div class="invoice-info">
-                    <div class="section-title">Periode & Status Kuota</div>
-                    <p><strong>Periode:</strong> <?= html_escape($periode_label) ?></p>
-                    <p><strong>Status Kuota:</strong>
-                        <span class="status-badge <?= $is_kuota_lengkap ? 'status-paid' : 'status-late' ?>">
-                            <?= $is_kuota_lengkap ? 'LENGKAP' : 'BELUM LENGKAP' ?> (<?= $total_hadir ?>/8 Sesi)
-                        </span>
-                    </p>
-                </div>
-            </div>
+            <table class="details-table">
+                <tr>
+                    <td>
+                        <div class="section-title">Data Siswa</div>
+                        <div class="bill-to-name"><?= html_escape($tagihan->nama_anak) ?></div>
+                        <div>Orang Tua: <?= html_escape($tagihan->nama_ortu) ?></div>
+                        <div>Kelas: <?= html_escape($tagihan->nama_kelas ?: '-') ?></div>
+                    </td>
+                    <td class="invoice-info-cell">
+                        <div class="section-title">Periode & Status Kuota</div>
+                        <div><strong>Periode:</strong> <?= html_escape($periode_label) ?></div>
+                        <div style="margin-top: 2px;"><strong>Status Kuota:</strong>
+                            <span class="status-badge <?= $is_kuota_lengkap ? 'status-paid' : 'status-late' ?>">
+                                <?= $is_kuota_lengkap ? 'LENGKAP' : 'BELUM LENGKAP' ?> (<?= $total_hadir ?>/8 Sesi)
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+            </table>
 
-            <div class="attendance-summary-grid">
-                <div class="summary-box bg-hadir">
-                    <div class="count"><?= $total_hadir ?></div>
-                    <div class="label">Hadir (Sesi)</div>
-                </div>
-                <div class="summary-box bg-izin">
-                    <div class="count"><?= $total_izin ?></div>
-                    <div class="label">Izin</div>
-                </div>
-                <div class="summary-box bg-sakit">
-                    <div class="count"><?= $total_sakit ?></div>
-                    <div class="label">Sakit</div>
-                </div>
-                <div class="summary-box bg-alpha">
-                    <div class="count"><?= $total_alpha ?></div>
-                    <div class="label">Alpha</div>
-                </div>
-                <div class="summary-box bg-total">
-                    <div class="count"><?= $total_hari ?></div>
-                    <div class="label">Total Hari</div>
-                </div>
-            </div>
+            <table class="summary-table">
+                <tr>
+                    <td class="summary-cell bg-hadir">
+                        <div class="count"><?= $total_hadir ?></div>
+                        <div class="label">Hadir (Sesi)</div>
+                    </td>
+                    <td class="summary-cell bg-izin">
+                        <div class="count"><?= $total_izin ?></div>
+                        <div class="label">Izin</div>
+                    </td>
+                    <td class="summary-cell bg-sakit">
+                        <div class="count"><?= $total_sakit ?></div>
+                        <div class="label">Sakit</div>
+                    </td>
+                    <td class="summary-cell bg-alpha">
+                        <div class="count"><?= $total_alpha ?></div>
+                        <div class="label">Alpha</div>
+                    </td>
+                    <td class="summary-cell bg-total">
+                        <div class="count"><?= $total_hari ?></div>
+                        <div class="label">Total Hari</div>
+                    </td>
+                </tr>
+            </table>
 
-            <table class="invoice-table">
+            <table class="invoice-table att-table">
                 <thead>
                     <tr>
-                        <th style="width: 7%; text-align: center;">No</th>
-                        <th style="width: 16%;">Tanggal</th>
-                        <th style="width: 13%;">Hari</th>
-                        <th style="width: 24%;">Guru Pengajar</th>
+                        <th style="width: 6%; text-align: center;">No</th>
+                        <th style="width: 15%;">Tanggal</th>
+                        <th style="width: 12%;">Hari</th>
+                        <th style="width: 28%;">Guru Pengajar</th>
                         <th style="width: 11%; text-align: center;">Durasi</th>
                         <th style="width: 13%; text-align: center;">Status</th>
-                        <th style="width: 16%; text-align: left;">Keterangan</th>
+                        <th style="width: 15%;">Keterangan</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($absensi)) : ?>
                         <tr>
-                            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 16px;">
                                 Belum ada data absensi untuk periode <?= html_escape($periode_label) ?>.
                             </td>
                         </tr>
@@ -595,7 +551,7 @@ $is_kuota_lengkap = ($total_hadir >= 8);
                                 <td style="text-align: center;">
                                     <span class="att-badge <?= $att_class ?>"><?= html_escape($a->status_hadir) ?></span>
                                 </td>
-                                <td style="text-align: left;"><?= html_escape($a->keterangan ?: '-') ?></td>
+                                <td><?= html_escape($a->keterangan ?: '-') ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -604,7 +560,7 @@ $is_kuota_lengkap = ($total_hadir >= 8);
 
             <div class="footer">
                 <p>Rekap kehadiran ini dihasilkan secara otomatis oleh sistem berdasarkan periode tagihan <?= html_escape($periode_label) ?>.</p>
-                <p style="margin-top: 5px;"><?= isset($apk->nama_instansi) ? html_escape($apk->nama_instansi) : 'English Hub' ?> - Take Your English to The Next Level</p>
+                <p><?= isset($apk->nama_instansi) ? html_escape($apk->nama_instansi) : 'English Hub' ?> - Take Your English to The Next Level</p>
             </div>
         </div>
     </div>
@@ -614,7 +570,7 @@ $is_kuota_lengkap = ($total_hadir >= 8);
             const element = document.getElementById('pdf-content');
             const invoiceFilename = <?= json_encode($display_invoice_number . '.pdf') ?>;
             const opt = {
-                margin: 10,
+                margin: [8, 8, 8, 8],
                 filename: invoiceFilename,
                 image: {
                     type: 'jpeg',
@@ -623,7 +579,8 @@ $is_kuota_lengkap = ($total_hadir >= 8);
                 html2canvas: {
                     scale: 2,
                     useCORS: true,
-                    letterRendering: true
+                    letterRendering: true,
+                    scrollY: 0
                 },
                 jsPDF: {
                     unit: 'mm',
@@ -631,11 +588,10 @@ $is_kuota_lengkap = ($total_hadir >= 8);
                     orientation: 'portrait'
                 },
                 pagebreak: {
-                    mode: ['css', 'legacy']
+                    mode: ['legacy']
                 }
             };
 
-            // Hide buttons temporarily for clean PDF
             const buttons = document.querySelector('.action-buttons');
             buttons.style.display = 'none';
 
