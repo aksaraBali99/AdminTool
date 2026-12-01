@@ -559,7 +559,9 @@ $is_kuota_lengkap = ($total_hadir >= $target_sesi);
                                 <td><?= date('d/m/Y', strtotime($a->tanggal)) ?></td>
                                 <td><?= $nama_hari[$day_num] ?></td>
                                 <td><?= html_escape($a->nama_guru ?: '-') ?></td>
-                                <td style="text-align: center;"><?= (int) ($a->jumlah_sesi ?: 1) ?> Sesi</td>
+                                <td style="text-align: center;">
+                                    <?= $a->status_hadir === 'Hadir' ? (int) ($a->jumlah_sesi ?: 1) . ' Sesi' : '-' ?>
+                                </td>
                                 <td style="text-align: center;">
                                     <span class="att-badge <?= $att_class ?>"><?= html_escape($a->status_hadir) ?></span>
                                 </td>
