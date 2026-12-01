@@ -242,6 +242,7 @@ class Trans extends CI_Controller
     public function print_invoice($id_tagihan)
     {
         $this->load->model('m_siswa');
+        require_once APPPATH . 'controllers/Siswa.php';
 
         // Get tagihan details
         $this->db->select('t.*, p.nama_anak, p.nama_ortu, p.no_hp, p.alamat_ortu, p.email, jk.nama_kelas');
@@ -274,6 +275,12 @@ class Trans extends CI_Controller
         });
         $rekap_absensi = $this->m_siswa->get_rekap_absensi($tagihan->id_peserta, $date_from, $date_to);
 
+        // Tentukan target kuota sesi (gunakan jml_pertemuan jika prorata, selain itu MAX_SESI_PER_BULAN)
+        $is_prorata = isset($tagihan->is_prorata) && (string) $tagihan->is_prorata === '1';
+        $target_sesi = ($is_prorata && !empty($tagihan->jml_pertemuan))
+            ? (int) $tagihan->jml_pertemuan
+            : Siswa::MAX_SESI_PER_BULAN;
+
         // Default company settings
         $apk = (object)[
             'nama_instansi' => 'English Hub',
@@ -287,7 +294,8 @@ class Trans extends CI_Controller
             'apk'            => $apk,
             'invoice_number' => $invoice_number,
             'absensi'        => $absensi,
-            'rekap_absensi'  => $rekap_absensi
+            'rekap_absensi'  => $rekap_absensi,
+            'target_sesi'    => $target_sesi
         ];
 
         $this->load->view('trans/print_invoice', $data);

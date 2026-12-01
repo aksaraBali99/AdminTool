@@ -10,7 +10,12 @@ $total_izin  = isset($rekap_absensi->total_izin) ? (int) $rekap_absensi->total_i
 $total_sakit = isset($rekap_absensi->total_sakit) ? (int) $rekap_absensi->total_sakit : 0;
 $total_alpha = isset($rekap_absensi->total_alpha) ? (int) $rekap_absensi->total_alpha : 0;
 $total_hari  = isset($rekap_absensi->total_hari) ? (int) $rekap_absensi->total_hari : 0;
-$is_kuota_lengkap = ($total_hadir >= 8);
+$target_sesi = isset($target_sesi)
+    ? (int) $target_sesi
+    : ((isset($tagihan->is_prorata) && (string) $tagihan->is_prorata === '1' && !empty($tagihan->jml_pertemuan))
+        ? (int) $tagihan->jml_pertemuan
+        : 8);
+$is_kuota_lengkap = ($total_hadir >= $target_sesi);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -480,7 +485,7 @@ $is_kuota_lengkap = ($total_hadir >= 8);
                         <div><strong>Periode:</strong> <?= html_escape($periode_label) ?></div>
                         <div style="margin-top: 2px;"><strong>Status Kuota:</strong>
                             <span class="status-badge <?= $is_kuota_lengkap ? 'status-paid' : 'status-late' ?>">
-                                <?= $is_kuota_lengkap ? 'LENGKAP' : 'BELUM LENGKAP' ?> (<?= $total_hadir ?>/8 Sesi)
+                                <?= $is_kuota_lengkap ? 'LENGKAP' : 'BELUM LENGKAP' ?> (<?= $total_hadir ?>/<?= $target_sesi ?> Sesi)
                             </span>
                         </div>
                     </td>
