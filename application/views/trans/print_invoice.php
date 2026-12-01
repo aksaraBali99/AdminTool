@@ -187,7 +187,7 @@ $is_kuota_lengkap = ($total_hadir >= $target_sesi);
 
         /* Summary Cards pakai HTML Table agar 100% sejajar di html2canvas */
         .summary-table {
-            width: 100%;
+            width: calc(100% + 16px);
             border-collapse: separate;
             border-spacing: 8px 0;
             margin: 0 -8px 18px -8px;
