@@ -246,6 +246,11 @@ $is_kuota_lengkap = ($total_hadir >= $target_sesi);
             font-size: 11.5px;
         }
 
+        .att-table tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
         .footer {
             margin-top: 24px;
             padding-top: 14px;
@@ -318,8 +323,10 @@ $is_kuota_lengkap = ($total_hadir >= $target_sesi);
                 break-before: page;
             }
 
-            .action-buttons {
-                display: none;
+            .action-buttons,
+            .action-buttons * {
+                display: none !important;
+                visibility: hidden !important;
             }
         }
     </style>
@@ -593,7 +600,8 @@ $is_kuota_lengkap = ($total_hadir >= $target_sesi);
                     orientation: 'portrait'
                 },
                 pagebreak: {
-                    mode: ['legacy']
+                    mode: ['css', 'legacy'],
+                    avoid: 'tr'
                 }
             };
 
