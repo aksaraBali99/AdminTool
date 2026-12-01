@@ -10,12 +10,8 @@ $total_izin  = isset($rekap_absensi->total_izin) ? (int) $rekap_absensi->total_i
 $total_sakit = isset($rekap_absensi->total_sakit) ? (int) $rekap_absensi->total_sakit : 0;
 $total_alpha = isset($rekap_absensi->total_alpha) ? (int) $rekap_absensi->total_alpha : 0;
 $total_hari  = isset($rekap_absensi->total_hari) ? (int) $rekap_absensi->total_hari : 0;
-$target_sesi = isset($target_sesi)
-    ? (int) $target_sesi
-    : ((isset($tagihan->is_prorata) && (string) $tagihan->is_prorata === '1' && !empty($tagihan->jml_pertemuan))
-        ? (int) $tagihan->jml_pertemuan
-        : 8);
-$is_kuota_lengkap = ($total_hadir >= $target_sesi);
+$target_sesi = (int) $target_sesi;
+$is_kuota_lengkap = (bool) $is_kuota_lengkap;
 ?>
 <!DOCTYPE html>
 <html lang="id">

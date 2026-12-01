@@ -275,11 +275,13 @@ class Trans extends CI_Controller
         });
         $rekap_absensi = $this->m_siswa->get_rekap_absensi($tagihan->id_peserta, $date_from, $date_to);
 
-        // Tentukan target kuota sesi (gunakan jml_pertemuan jika prorata, selain itu MAX_SESI_PER_BULAN)
+        // Hitung target kuota sesi dan status kelengkapan
         $is_prorata = isset($tagihan->is_prorata) && (string) $tagihan->is_prorata === '1';
         $target_sesi = ($is_prorata && !empty($tagihan->jml_pertemuan))
             ? (int) $tagihan->jml_pertemuan
             : Siswa::MAX_SESI_PER_BULAN;
+        $total_hadir = isset($rekap_absensi->total_hadir) ? (int) $rekap_absensi->total_hadir : 0;
+        $is_kuota_lengkap = ($total_hadir >= $target_sesi);
 
         // Default company settings
         $apk = (object)[
@@ -289,13 +291,14 @@ class Trans extends CI_Controller
         ];
 
         $data = [
-            'tagihan'        => $tagihan,
-            'items'          => $items,
-            'apk'            => $apk,
-            'invoice_number' => $invoice_number,
-            'absensi'        => $absensi,
-            'rekap_absensi'  => $rekap_absensi,
-            'target_sesi'    => $target_sesi
+            'tagihan'          => $tagihan,
+            'items'            => $items,
+            'apk'              => $apk,
+            'invoice_number'   => $invoice_number,
+            'absensi'          => $absensi,
+            'rekap_absensi'    => $rekap_absensi,
+            'target_sesi'      => $target_sesi,
+            'is_kuota_lengkap' => $is_kuota_lengkap
         ];
 
         $this->load->view('trans/print_invoice', $data);
