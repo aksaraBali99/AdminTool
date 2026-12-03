@@ -3,7 +3,8 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 class Siswa extends CI_Controller
 {
-    const MAX_SESI_PER_BULAN = 8;
+    // Defined on M_siswa so other controllers (e.g. Trans::print_invoice) can use it.
+    const MAX_SESI_PER_BULAN = M_siswa::MAX_SESI_PER_BULAN;
     const STATUS_HADIR = ['Hadir', 'Izin', 'Sakit', 'Alpha'];
 
     public function __construct()

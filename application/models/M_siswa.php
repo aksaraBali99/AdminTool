@@ -3,6 +3,9 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 class M_siswa extends CI_Model
 {
+    // Monthly session quota for a regular (non-prorata) student.
+    const MAX_SESI_PER_BULAN = 8;
+
     // =============================================
     // MASTER LEVEL OPERATIONS
     // =============================================
