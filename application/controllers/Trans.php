@@ -241,6 +241,8 @@ class Trans extends CI_Controller
 
     public function print_invoice($id_tagihan)
     {
+        $this->load->model('m_siswa');
+
         // Get tagihan details
         $this->db->select('t.*, p.nama_anak, p.nama_ortu, p.no_hp, p.alamat_ortu, p.email, jk.nama_kelas');
         $this->db->from('tagihan t');
@@ -258,6 +260,27 @@ class Trans extends CI_Controller
         $this->db->where('id_tagihan', $id_tagihan);
         $items = $this->db->get('tagihan_detail')->result();
 
+        // Nomor invoice: INV_<Bulan>_<Tahun>_<id_tagihan 4 digit>
+        $invoice_number = $this->m_tagihan->invoice_number($tagihan);
+
+        // Rentang tanggal sesuai bulan & tahun tagihan untuk rekap absensi halaman 2
+        $date_from = sprintf('%04d-%02d-01', (int) $tagihan->tahun, (int) $tagihan->bulan);
+        $date_to   = date('Y-m-t', strtotime($date_from));
+
+        $absensi = $this->m_siswa->get_absensi($tagihan->id_peserta, $date_from, $date_to);
+        usort($absensi, function ($a, $b) {
+            return strcmp($a->tanggal, $b->tanggal);
+        });
+        $rekap_absensi = $this->m_siswa->get_rekap_absensi($tagihan->id_peserta, $date_from, $date_to);
+
+        // Hitung target kuota sesi dan status kelengkapan
+        $is_prorata = isset($tagihan->is_prorata) && (string) $tagihan->is_prorata === '1';
+        $target_sesi = ($is_prorata && !empty($tagihan->jml_pertemuan))
+            ? (int) $tagihan->jml_pertemuan
+            : M_siswa::MAX_SESI_PER_BULAN;
+        $total_hadir = isset($rekap_absensi->total_hadir) ? (int) $rekap_absensi->total_hadir : 0;
+        $is_kuota_lengkap = ($total_hadir >= $target_sesi);
+
         // Default company settings
         $apk = (object)[
             'nama_instansi' => 'English Hub',
@@ -266,9 +289,14 @@ class Trans extends CI_Controller
         ];
 
         $data = [
-            'tagihan' => $tagihan,
-            'items' => $items,
-            'apk' => $apk
+            'tagihan'          => $tagihan,
+            'items'            => $items,
+            'apk'              => $apk,
+            'invoice_number'   => $invoice_number,
+            'absensi'          => $absensi,
+            'rekap_absensi'    => $rekap_absensi,
+            'target_sesi'      => $target_sesi,
+            'is_kuota_lengkap' => $is_kuota_lengkap
         ];
 
         $this->load->view('trans/print_invoice', $data);

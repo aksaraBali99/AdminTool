@@ -3,7 +3,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 class Siswa extends CI_Controller
 {
-    const MAX_SESI_PER_BULAN = 8;
     const STATUS_HADIR = ['Hadir', 'Izin', 'Sakit', 'Alpha'];
 
     public function __construct()
@@ -491,11 +490,11 @@ class Siswa extends CI_Controller
             return;
         }
 
-        if ($status_hadir == 'Hadir' && ($current_sesi + $jumlah_sesi) > self::MAX_SESI_PER_BULAN) {
+        if ($status_hadir == 'Hadir' && ($current_sesi + $jumlah_sesi) > M_siswa::MAX_SESI_PER_BULAN) {
             $this->db->trans_rollback();
             echo json_encode([
                 'status'  => 'error', 
-                'message' => 'Gagal: Sisa kuota tidak cukup. Maksimal ' . self::MAX_SESI_PER_BULAN . ' sesi per bulan (Saat ini sudah terpakai ' . $current_sesi . ' sesi).'
+                'message' => 'Gagal: Sisa kuota tidak cukup. Maksimal ' . M_siswa::MAX_SESI_PER_BULAN . ' sesi per bulan (Saat ini sudah terpakai ' . $current_sesi . ' sesi).'
             ]);
             return;
         }
@@ -514,11 +513,11 @@ class Siswa extends CI_Controller
 
         if ($this->db->trans_status() === TRUE) {
             $total_sesi = $current_sesi + ($status_hadir == 'Hadir' ? $jumlah_sesi : 0);
-            $is_completed = ($total_sesi >= self::MAX_SESI_PER_BULAN);
+            $is_completed = ($total_sesi >= M_siswa::MAX_SESI_PER_BULAN);
             
             echo json_encode([
                 'status'       => 'success',
-                'message'      => 'Absensi berhasil disimpan' . ($is_completed ? ' (Siswa telah memenuhi ' . self::MAX_SESI_PER_BULAN . 'x kehadiran bulan ini!)' : ''),
+                'message'      => 'Absensi berhasil disimpan' . ($is_completed ? ' (Siswa telah memenuhi ' . M_siswa::MAX_SESI_PER_BULAN . 'x kehadiran bulan ini!)' : ''),
                 'total_sesi'   => $total_sesi,
                 'is_completed' => $is_completed
             ]);
@@ -792,7 +791,7 @@ class Siswa extends CI_Controller
     /** Quota label and its RGB colour for a month's session total. */
     private function status_kuota($total_sesi)
     {
-        return ($total_sesi >= self::MAX_SESI_PER_BULAN)
+        return ($total_sesi >= M_siswa::MAX_SESI_PER_BULAN)
             ? array('LENGKAP', array(39, 174, 96))
             : array('BELUM LENGKAP', array(230, 126, 34));
     }
