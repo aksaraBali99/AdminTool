@@ -1,8 +1,6 @@
 <?php
-$month_name = date('F', mktime(0, 0, 0, (int) $tagihan->bulan, 1, (int) $tagihan->tahun));
-$display_invoice_number = isset($invoice_number)
-    ? $invoice_number
-    : sprintf('INV %s_%s_%04d', $month_name, $tagihan->tahun, (int) $tagihan->id_tagihan);
+// Built once by M_tagihan::invoice_number() in Trans::print_invoice
+$display_invoice_number = $invoice_number;
 
 $periode_label = date('F Y', mktime(0, 0, 0, (int) $tagihan->bulan, 1, (int) $tagihan->tahun));
 $total_hadir = isset($rekap_absensi->total_hadir) ? (int) $rekap_absensi->total_hadir : 0;

@@ -242,7 +242,6 @@ class Trans extends CI_Controller
     public function print_invoice($id_tagihan)
     {
         $this->load->model('m_siswa');
-        require_once APPPATH . 'controllers/Siswa.php';
 
         // Get tagihan details
         $this->db->select('t.*, p.nama_anak, p.nama_ortu, p.no_hp, p.alamat_ortu, p.email, jk.nama_kelas');
@@ -261,9 +260,8 @@ class Trans extends CI_Controller
         $this->db->where('id_tagihan', $id_tagihan);
         $items = $this->db->get('tagihan_detail')->result();
 
-        // Format nomor invoice baru: INV Month_Year_000X
-        $month_name = date('F', mktime(0, 0, 0, (int) $tagihan->bulan, 1, (int) $tagihan->tahun));
-        $invoice_number = sprintf('INV %s_%s_%04d', $month_name, $tagihan->tahun, (int) $tagihan->id_tagihan);
+        // Nomor invoice: INV_<Bulan>_<Tahun>_<id_tagihan 4 digit>
+        $invoice_number = $this->m_tagihan->invoice_number($tagihan);
 
         // Rentang tanggal sesuai bulan & tahun tagihan untuk rekap absensi halaman 2
         $date_from = sprintf('%04d-%02d-01', (int) $tagihan->tahun, (int) $tagihan->bulan);
@@ -279,7 +277,7 @@ class Trans extends CI_Controller
         $is_prorata = isset($tagihan->is_prorata) && (string) $tagihan->is_prorata === '1';
         $target_sesi = ($is_prorata && !empty($tagihan->jml_pertemuan))
             ? (int) $tagihan->jml_pertemuan
-            : Siswa::MAX_SESI_PER_BULAN;
+            : M_siswa::MAX_SESI_PER_BULAN;
         $total_hadir = isset($rekap_absensi->total_hadir) ? (int) $rekap_absensi->total_hadir : 0;
         $is_kuota_lengkap = ($total_hadir >= $target_sesi);
 
