@@ -59,7 +59,6 @@ class Dashboard extends CI_Controller
             // Admin - Placeholder untuk dashboard khusus
             $data['isi'] = 'dashboard/admin';
             $data['status_siswa_summary'] = $this->m_dashboard->get_status_siswa_summary($bulan, $tahun);
-            $data['total_peserta'] = $this->m_dashboard->get_total_peserta($bulan, $tahun);
             $data['total_pengajar'] = $this->m_dashboard->get_total_pengajar();
             $data['total_kelas'] = $this->m_dashboard->get_total_kelas();
             $data['total_peserta_baru'] = $this->m_dashboard->get_total_peserta_baru($bulan, $tahun);
@@ -69,8 +68,7 @@ class Dashboard extends CI_Controller
             $data['total_murid_placement_test'] = $lead_counts['total_placement_test'];
 
             $data['spp_belum_dibayar'] = $this->m_dashboard->get_spp_belum_dibayar($bulan, $tahun);
-
-            
+        
         } elseif ($jabatan == 'finance') {
             // Finance - Keuangan & HR focused dashboard
             $data['isi'] = 'dashboard/finance';

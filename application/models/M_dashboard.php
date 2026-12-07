@@ -41,7 +41,7 @@ class M_dashboard extends CI_Model
         $this->db->select([
             "COALESCE(SUM(CASE WHEN status_siswa = 'Aktif' THEN 1 ELSE 0 END), 0) AS aktif",
             "COALESCE(SUM(CASE WHEN status_siswa = 'Cuti' THEN 1 ELSE 0 END), 0) AS cuti",
-            "COALESCE(SUM(CASE WHEN status_siswa = 'Non Aktif' THEN 1 ELSE 0 END), 0) AS drop_out",
+            "COALESCE(SUM(CASE WHEN status_siswa IN ('Non Aktif', 'Non-Aktif') THEN 1 ELSE 0 END), 0) AS drop_out",
         ], FALSE);
         $this->db->from('peserta');
         $this->db->where('status', self::STATUS_REGISTRASI);
@@ -55,10 +55,15 @@ class M_dashboard extends CI_Model
 
         $row = $this->db->get()->row();
 
+        $aktif    = $row ? (int) $row->aktif : 0;
+        $cuti     = $row ? (int) $row->cuti : 0;
+        $drop_out = $row ? (int) $row->drop_out : 0;
+
         return [
-            'aktif'    => $row ? (int) $row->aktif : 0,
-            'cuti'     => $row ? (int) $row->cuti : 0,
-            'drop_out' => $row ? (int) $row->drop_out : 0,
+            'aktif'    => $aktif,
+            'cuti'     => $cuti,
+            'drop_out' => $drop_out,
+            'total'    => $aktif + $cuti + $drop_out,
         ];
     }
 

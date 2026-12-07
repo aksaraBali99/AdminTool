@@ -1,9 +1,6 @@
 <?php 
     // Determine active period (default to current month/year if not filtered)
     $periode_label = date('F Y', mktime(0, 0, 0, $bulan_aktif, 1, $tahun_aktif));
-    $total_status_siswa = (int) $status_siswa_summary['aktif']
-        + (int) $status_siswa_summary['cuti']
-        + (int) $status_siswa_summary['drop_out'];
 ?>
 <div class="page-inner">
     <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
@@ -135,7 +132,7 @@
                 <div class="card-header">
                     <div class="d-flex align-items-center">
                         <h4 class="card-title">Overview Status Siswa</h4>
-                        <span class="badge badge-primary ml-auto">Total: <?= $total_status_siswa ?> Siswa</span>
+                        <span class="badge badge-primary ml-auto">Total: <?= number_format((int) $status_siswa_summary['total'], 0, ',', '.') ?> Siswa</span>
                     </div>
                 </div>
                 <div class="card-body">
@@ -150,7 +147,7 @@
                                 <div class="col col-stats ml-3 ml-sm-0">
                                     <div class="numbers">
                                         <p class="card-category">Aktif</p>
-                                        <h4 class="card-title"><?= (int) $status_siswa_summary['aktif'] ?></h4>
+                                        <h4 class="card-title"><?= number_format((int) $status_siswa_summary['aktif'], 0, ',', '.') ?></h4>
                                     </div>
                                 </div>
                             </div>
@@ -165,7 +162,7 @@
                                 <div class="col col-stats ml-3 ml-sm-0">
                                     <div class="numbers">
                                         <p class="card-category">Cuti</p>
-                                        <h4 class="card-title"><?= (int) $status_siswa_summary['cuti'] ?></h4>
+                                        <h4 class="card-title"><?= number_format((int) $status_siswa_summary['cuti'], 0, ',', '.') ?></h4>
                                     </div>
                                 </div>
                             </div>
@@ -180,7 +177,7 @@
                                 <div class="col col-stats ml-3 ml-sm-0">
                                     <div class="numbers">
                                         <p class="card-category">Non-Aktif</p>
-                                        <h4 class="card-title"><?= (int) $status_siswa_summary['drop_out'] ?></h4>
+                                        <h4 class="card-title"><?= number_format((int) $status_siswa_summary['drop_out'], 0, ',', '.') ?></h4>
                                     </div>
                                 </div>
                             </div>
