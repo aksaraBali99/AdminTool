@@ -56,8 +56,9 @@ class Dashboard extends CI_Controller
             
             
         } elseif ($jabatan == 'admin') {
-            // Admin - Placeholder untuk dashboard khusus (akan dijelaskan user)
+            // Admin - Placeholder untuk dashboard khusus
             $data['isi'] = 'dashboard/admin';
+            $data['status_siswa_summary'] = $this->m_dashboard->get_status_siswa_summary($bulan, $tahun);
             $data['total_peserta'] = $this->m_dashboard->get_total_peserta($bulan, $tahun);
             $data['total_pengajar'] = $this->m_dashboard->get_total_pengajar();
             $data['total_kelas'] = $this->m_dashboard->get_total_kelas();
