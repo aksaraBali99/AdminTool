@@ -28,6 +28,45 @@ class M_dashboard extends CI_Model
         return $this->db->count_all_results();
     }
 
+    public function get_status_siswa_summary($month = null, $year = null)
+    {
+        if ($month == null || $year == null) {
+            $month = date('m');
+            $year = date('Y');
+        }
+
+        $month = (int) $month;
+        $year  = (int) $year;
+
+        $this->db->select([
+            "COALESCE(SUM(CASE WHEN status_siswa = 'Aktif' THEN 1 ELSE 0 END), 0) AS aktif",
+            "COALESCE(SUM(CASE WHEN status_siswa = 'Cuti' THEN 1 ELSE 0 END), 0) AS cuti",
+            "COALESCE(SUM(CASE WHEN status_siswa IN ('Non Aktif', 'Non-Aktif') THEN 1 ELSE 0 END), 0) AS drop_out",
+        ], FALSE);
+        $this->db->from('peserta');
+        $this->db->where('status', self::STATUS_REGISTRASI);
+        $this->db->where("(
+            YEAR(COALESCE(tgl_konversi_siswa, input_at)) < $year 
+            OR (
+                YEAR(COALESCE(tgl_konversi_siswa, input_at)) = $year 
+                AND MONTH(COALESCE(tgl_konversi_siswa, input_at)) <= $month
+            )
+        )");
+
+        $row = $this->db->get()->row();
+
+        $aktif    = $row ? (int) $row->aktif : 0;
+        $cuti     = $row ? (int) $row->cuti : 0;
+        $drop_out = $row ? (int) $row->drop_out : 0;
+
+        return [
+            'aktif'    => $aktif,
+            'cuti'     => $cuti,
+            'drop_out' => $drop_out,
+            'total'    => $aktif + $cuti + $drop_out,
+        ];
+    }
+
     public function get_total_peserta_baru($month = null, $year = null)
     {
         if ($month == null || $year == null) {
