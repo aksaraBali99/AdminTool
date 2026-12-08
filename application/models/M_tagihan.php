@@ -97,6 +97,28 @@ class M_tagihan extends CI_Model
      * padded to at least 4 digits). bulan/tahun are never changed after the
      * invoice is created, so the same invoice always gets the same number.
      */
+    /**
+     * Whether an invoice bills class fees, judged from its tagihan_detail
+     * items: it has a 'Biaya Kelas' item, or no items at all (the monthly
+     * Cron invoices are class fees and have no items). tagihan.tipe is not
+     * used: Cron never sets it, and combined types are stored as ''.
+     * M_siswa::get_target_sesi() applies the same rule in SQL.
+     */
+    public static function is_tagihan_kelas(array $items)
+    {
+        if (empty($items)) {
+            return true;
+        }
+
+        foreach ($items as $item) {
+            if ($item->tipe_biaya === 'Biaya Kelas') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function invoice_number($tagihan)
     {
         $month_name = date('F', mktime(0, 0, 0, (int) $tagihan->bulan, 1, (int) $tagihan->tahun));

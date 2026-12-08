@@ -457,9 +457,10 @@ $is_kuota_lengkap = (bool) $is_kuota_lengkap;
             </div>
         </div>
 
+        <?php if ($show_rekap) : ?>
         <div class="html2pdf__page-break"></div>
 
-        <!-- PAGE 2: ATTENDANCE RECAP -->
+        <!-- PAGE 2: ATTENDANCE RECAP (class-fee invoices only) -->
         <div class="invoice-container" style="margin-bottom: 0;">
             <table class="header-table">
                 <tr>
@@ -554,7 +555,7 @@ $is_kuota_lengkap = (bool) $is_kuota_lengkap;
                                 <td><?= $nama_hari[$day_num] ?></td>
                                 <td><?= html_escape($a->nama_guru ?: '-') ?></td>
                                 <td style="text-align: center;">
-                                    <?= $a->status_hadir === 'Hadir' ? (int) ($a->jumlah_sesi ?: 1) . ' Sesi' : '-' ?>
+                                    <?= $a->status_hadir === 'Hadir' ? (int) $a->jumlah_sesi . ' Sesi' : '-' ?>
                                 </td>
                                 <td style="text-align: center;">
                                     <span class="att-badge <?= $att_class ?>"><?= html_escape($a->status_hadir) ?></span>
@@ -571,6 +572,7 @@ $is_kuota_lengkap = (bool) $is_kuota_lengkap;
                 <p><?= isset($apk->nama_instansi) ? html_escape($apk->nama_instansi) : 'English Hub' ?> - Take Your English to The Next Level</p>
             </div>
         </div>
+        <?php endif; ?>
     </div>
 
     <script>
@@ -604,9 +606,15 @@ $is_kuota_lengkap = (bool) $is_kuota_lengkap;
             const buttons = document.querySelector('.action-buttons');
             buttons.style.display = 'none';
 
-            html2pdf().set(opt).from(element).save().then(() => {
-                buttons.style.display = 'flex';
-            });
+            html2pdf().set(opt).from(element).save()
+                .catch((err) => {
+                    console.error('PDF generation failed', err);
+                    alert('Gagal membuat PDF. Silakan coba lagi.');
+                })
+                .finally(() => {
+                    // Selalu tampilkan kembali tombol, termasuk saat gagal
+                    buttons.style.display = 'flex';
+                });
         }
     </script>
 </body>
