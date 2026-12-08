@@ -240,6 +240,46 @@ class M_siswa extends CI_Model
         $result = $this->db->query($sql, [$id_siswa, $start_date, $end_date])->row();
         return $result ? (int) $result->total_sesi : 0;
     }
+
+    /**
+     * Session target for one tagihan: jml_pertemuan for a prorata invoice,
+     * otherwise the regular monthly quota.
+     */
+    public static function target_sesi_tagihan($tagihan)
+    {
+        if ($tagihan && (string) $tagihan->is_prorata === '1' && (int) $tagihan->jml_pertemuan > 0) {
+            return (int) $tagihan->jml_pertemuan;
+        }
+
+        return self::MAX_SESI_PER_BULAN;
+    }
+
+    /**
+     * Session target for a student in a month, taken from that month's class
+     * invoice: a prorata student is capped at the sessions they were billed
+     * for. Without a class invoice the regular quota applies.
+     *
+     * "Class invoice" uses the same rule as M_tagihan::is_tagihan_kelas():
+     * it has a 'Biaya Kelas' item, or no items at all (the monthly Cron
+     * invoices). tagihan.tipe is not used because it is unreliable.
+     */
+    public function get_target_sesi($id_siswa, $bulan, $tahun)
+    {
+        $sql = "SELECT t.is_prorata, t.jml_pertemuan
+                FROM tagihan t
+                WHERE t.id_peserta = ? AND t.bulan = ? AND t.tahun = ?
+                  AND (
+                      EXISTS (SELECT 1 FROM tagihan_detail d
+                              WHERE d.id_tagihan = t.id_tagihan AND d.tipe_biaya = 'Biaya Kelas')
+                      OR NOT EXISTS (SELECT 1 FROM tagihan_detail d WHERE d.id_tagihan = t.id_tagihan)
+                  )
+                ORDER BY t.id_tagihan DESC
+                LIMIT 1";
+
+        $tagihan = $this->db->query($sql, [(int) $id_siswa, (int) $bulan, (int) $tahun])->row();
+
+        return self::target_sesi_tagihan($tagihan);
+    }
     
     // =============================================
     // SERTIFIKAT SISWA OPERATIONS

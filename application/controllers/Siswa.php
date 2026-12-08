@@ -490,11 +490,14 @@ class Siswa extends CI_Controller
             return;
         }
 
-        if ($status_hadir == 'Hadir' && ($current_sesi + $jumlah_sesi) > M_siswa::MAX_SESI_PER_BULAN) {
+        // Target bulan ini: siswa prorata dibatasi sesuai jml_pertemuan yang ditagih
+        $target_sesi = $this->m_siswa->get_target_sesi($id_siswa, $bulan, $tahun);
+
+        if ($status_hadir == 'Hadir' && ($current_sesi + $jumlah_sesi) > $target_sesi) {
             $this->db->trans_rollback();
             echo json_encode([
-                'status'  => 'error', 
-                'message' => 'Gagal: Sisa kuota tidak cukup. Maksimal ' . M_siswa::MAX_SESI_PER_BULAN . ' sesi per bulan (Saat ini sudah terpakai ' . $current_sesi . ' sesi).'
+                'status'  => 'error',
+                'message' => 'Gagal: Sisa kuota tidak cukup. Maksimal ' . $target_sesi . ' sesi bulan ini (Saat ini sudah terpakai ' . $current_sesi . ' sesi).'
             ]);
             return;
         }
@@ -513,11 +516,11 @@ class Siswa extends CI_Controller
 
         if ($this->db->trans_status() === TRUE) {
             $total_sesi = $current_sesi + ($status_hadir == 'Hadir' ? $jumlah_sesi : 0);
-            $is_completed = ($total_sesi >= M_siswa::MAX_SESI_PER_BULAN);
-            
+            $is_completed = ($total_sesi >= $target_sesi);
+
             echo json_encode([
                 'status'       => 'success',
-                'message'      => 'Absensi berhasil disimpan' . ($is_completed ? ' (Siswa telah memenuhi ' . M_siswa::MAX_SESI_PER_BULAN . 'x kehadiran bulan ini!)' : ''),
+                'message'      => 'Absensi berhasil disimpan' . ($is_completed ? ' (Siswa telah memenuhi ' . $target_sesi . 'x kehadiran bulan ini!)' : ''),
                 'total_sesi'   => $total_sesi,
                 'is_completed' => $is_completed
             ]);
@@ -620,9 +623,10 @@ class Siswa extends CI_Controller
         if ($current_time == $last_time) {
             // Jika filter hanya 1 bulan, tampilkan sebaris
             $total_sesi_bulan = $sesi_per_bulan[date('Y-m', $current_time)] ?? 0;
-            list($status_kuota, $color_kuota) = $this->status_kuota($total_sesi_bulan);
+            $target_sesi = $this->m_siswa->get_target_sesi($id_siswa, date('n', $current_time), date('Y', $current_time));
+            list($status_kuota, $color_kuota) = $this->status_kuota($total_sesi_bulan, $target_sesi);
             $pdf->SetTextColor($color_kuota[0], $color_kuota[1], $color_kuota[2]);
-            $pdf->Cell(0, 6, $status_kuota . ' (' . $total_sesi_bulan . ' Sesi Hadir di ' . date('F Y', $current_time) . ')', 0, 1);
+            $pdf->Cell(0, 6, $status_kuota . ' (' . $total_sesi_bulan . '/' . $target_sesi . ' Sesi Hadir di ' . date('F Y', $current_time) . ')', 0, 1);
             $pdf->SetTextColor(0, 0, 0);
         } else {
             // Jika filter lintas bulan, simpan posisi Y awal agar item pertama tidak ke-enter
@@ -631,7 +635,8 @@ class Siswa extends CI_Controller
 
             while ($current_time <= $last_time) {
                 $total_sesi_bulan = $sesi_per_bulan[date('Y-m', $current_time)] ?? 0;
-                list($status_kuota, $color_kuota) = $this->status_kuota($total_sesi_bulan);
+                $target_sesi = $this->m_siswa->get_target_sesi($id_siswa, date('n', $current_time), date('Y', $current_time));
+                list($status_kuota, $color_kuota) = $this->status_kuota($total_sesi_bulan, $target_sesi);
                 
                 // Atur indentasi agar sejajar dengan titik dua
                 $pdf->SetX(48); 
@@ -644,7 +649,7 @@ class Siswa extends CI_Controller
                 }
                 
                 $pdf->SetTextColor($color_kuota[0], $color_kuota[1], $color_kuota[2]);
-                $pdf->Cell(0, 6, "- " . date('F Y', $current_time) . " : " . $status_kuota . ' (' . $total_sesi_bulan . ' Sesi)', 0, 1);
+                $pdf->Cell(0, 6, "- " . date('F Y', $current_time) . " : " . $status_kuota . ' (' . $total_sesi_bulan . '/' . $target_sesi . ' Sesi)', 0, 1);
                 
                 $current_time = strtotime('+1 month', $current_time);
             }
@@ -788,10 +793,10 @@ class Siswa extends CI_Controller
         return $per_bulan;
     }
 
-    /** Quota label and its RGB colour for a month's session total. */
-    private function status_kuota($total_sesi)
+    /** Quota label and its RGB colour for a month's session total against its target. */
+    private function status_kuota($total_sesi, $target_sesi)
     {
-        return ($total_sesi >= M_siswa::MAX_SESI_PER_BULAN)
+        return ($total_sesi >= $target_sesi)
             ? array('LENGKAP', array(39, 174, 96))
             : array('BELUM LENGKAP', array(230, 126, 34));
     }
