@@ -127,6 +127,55 @@ final class AbsensiSiswaTest extends TestCase
         $this->assertSame(0, $this->countRows('2026-03-04'));
     }
 
+    public function test_completion_is_reported_once_not_on_later_non_hadir_days(): void
+    {
+        $this->addTagihan(['is_prorata' => '1', 'jml_pertemuan' => 4], 'Biaya Kelas');
+        $this->absen('2026-03-02', 'Hadir', 2);
+        $this->assertTrue($this->absen('2026-03-03', 'Hadir', 2)['is_completed']);
+
+        $izin = $this->absen('2026-03-04', 'Izin', 1);
+
+        $this->assertSuccess($izin);
+        $this->assertFalse($izin['is_completed']);
+        $this->assertStringNotContainsString('memenuhi', $izin['message']);
+    }
+
+    public function test_prorata_invoice_wins_over_a_newer_regular_invoice(): void
+    {
+        // Manual prorata invoice first, then Cron's regular one (no items, higher id).
+        $this->addTagihan(['is_prorata' => '1', 'jml_pertemuan' => 4], 'Biaya Kelas');
+        $this->addTagihan([], null);
+
+        $this->absen('2026-03-02', 'Hadir', 2);
+        $this->absen('2026-03-03', 'Hadir', 2);
+        $over = $this->absen('2026-03-04', 'Hadir', 1);
+
+        $this->assertSame('error', $over['status']);
+        $this->assertStringContainsString('Maksimal 4', $over['message']);
+    }
+
+    public function test_refunded_prorata_invoice_does_not_cap(): void
+    {
+        $this->addTagihan(['is_prorata' => '1', 'jml_pertemuan' => 4, 'status_bayar' => 'Refund'], 'Biaya Kelas');
+
+        foreach (['2026-03-02', '2026-03-03', '2026-03-04'] as $tanggal) {
+            $this->assertSuccess($this->absen($tanggal, 'Hadir', 2));
+        }
+    }
+
+    public function test_prorata_target_never_exceeds_eight(): void
+    {
+        $this->addTagihan(['is_prorata' => '1', 'jml_pertemuan' => 12], 'Biaya Kelas');
+
+        foreach (['2026-03-02', '2026-03-03', '2026-03-04', '2026-03-05'] as $tanggal) {
+            $this->assertSuccess($this->absen($tanggal, 'Hadir', 2));
+        }
+        $over = $this->absen('2026-03-06', 'Hadir', 1);
+
+        $this->assertSame('error', $over['status']);
+        $this->assertStringContainsString('Maksimal 8', $over['message']);
+    }
+
     public function test_prorata_on_a_non_class_invoice_keeps_the_regular_quota(): void
     {
         // A prorata flag on a book-only invoice says nothing about classes.
@@ -197,8 +246,8 @@ final class AbsensiSiswaTest extends TestCase
         $this->assertSame(1, preg_match_all('#/Type\s*/Page\b(?!s)#', $pdf), 'The report should fit on one page.');
     }
 
-    /** Inserts a March 2026 tagihan for this student with one item of $tipeBiaya. */
-    private function addTagihan(array $overrides, string $tipeBiaya): int
+    /** Inserts a March 2026 tagihan for this student with one item of $tipeBiaya (null = no items, like Cron). */
+    private function addTagihan(array $overrides, ?string $tipeBiaya): int
     {
         $idTagihan = TestDb::insertTagihan($overrides + [
             'id_peserta' => $this->idSiswa,
@@ -207,6 +256,9 @@ final class AbsensiSiswaTest extends TestCase
             'status_bayar' => 'Pending',
         ]);
         $this->tagihanIds[] = $idTagihan;
+        if ($tipeBiaya === null) {
+            return $idTagihan;
+        }
         TestDb::connect()->prepare(
             'INSERT INTO tagihan_detail (id_tagihan, id_peserta, nama_siswa, tipe_biaya, nilai_biaya, subtotal)
              VALUES (?, ?, ?, ?, 100000, 100000)'

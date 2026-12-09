@@ -92,12 +92,6 @@ class M_tagihan extends CI_Model
     }
 
     /**
-     * Invoice number, e.g. INV_November_2026_0412: billing month, billing
-     * year, then id_tagihan (one running sequence across all invoices,
-     * padded to at least 4 digits). bulan/tahun are never changed after the
-     * invoice is created, so the same invoice always gets the same number.
-     */
-    /**
      * Whether an invoice bills class fees, judged from its tagihan_detail
      * items: it has a 'Biaya Kelas' item, or no items at all (the monthly
      * Cron invoices are class fees and have no items). tagihan.tipe is not
@@ -119,6 +113,12 @@ class M_tagihan extends CI_Model
         return false;
     }
 
+    /**
+     * Invoice number, e.g. INV_November_2026_0412: billing month, billing
+     * year, then id_tagihan (one running sequence across all invoices,
+     * padded to at least 4 digits). bulan/tahun are never changed after the
+     * invoice is created, so the same invoice always gets the same number.
+     */
     public function invoice_number($tagihan)
     {
         $month_name = date('F', mktime(0, 0, 0, (int) $tagihan->bulan, 1, (int) $tagihan->tahun));

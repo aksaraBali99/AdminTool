@@ -516,7 +516,8 @@ class Siswa extends CI_Controller
 
         if ($this->db->trans_status() === TRUE) {
             $total_sesi = $current_sesi + ($status_hadir == 'Hadir' ? $jumlah_sesi : 0);
-            $is_completed = ($total_sesi >= $target_sesi);
+            // Hanya entri Hadir yang membuat kuota terpenuhi (bukan Izin/Sakit/Alpha sesudahnya)
+            $is_completed = ($status_hadir == 'Hadir' && $current_sesi < $target_sesi && $total_sesi >= $target_sesi);
 
             echo json_encode([
                 'status'       => 'success',
