@@ -263,25 +263,31 @@ class Trans extends CI_Controller
         // Nomor invoice: INV_<Bulan>_<Tahun>_<id_tagihan 4 digit>
         $invoice_number = $this->m_tagihan->invoice_number($tagihan);
 
-        // Halaman 2 (rekap absensi) hanya untuk tagihan biaya kelas
-        $show_rekap = M_tagihan::is_tagihan_kelas($items);
+        // Halaman 2: rekap absensi BULAN SEBELUMNYA (tagihan dibayar di muka,
+        // jadi yang bisa dilaporkan adalah pertemuan yang sudah berlangsung).
+        // Hanya untuk tagihan biaya kelas, dan hanya jika ada data absensi.
+        $rekap_time    = mktime(0, 0, 0, (int) $tagihan->bulan - 1, 1, (int) $tagihan->tahun);
+        $periode_rekap = date('F Y', $rekap_time);
+        $date_from     = date('Y-m-01', $rekap_time);
+        $date_to       = date('Y-m-t', $rekap_time);
         $absensi = [];
         $rekap_absensi = null;
-        $target_sesi = M_siswa::target_sesi_tagihan($tagihan);
+        $target_sesi = M_siswa::MAX_SESI_PER_BULAN;
         $is_kuota_lengkap = false;
 
-        if ($show_rekap) {
-            // Rentang tanggal sesuai bulan & tahun tagihan untuk rekap absensi halaman 2
-            $date_from = sprintf('%04d-%02d-01', (int) $tagihan->tahun, (int) $tagihan->bulan);
-            $date_to   = date('Y-m-t', strtotime($date_from));
-
+        if (M_tagihan::is_tagihan_kelas($items)) {
             $absensi = $this->m_siswa->get_absensi($tagihan->id_peserta, $date_from, $date_to);
+        }
+        $show_rekap = !empty($absensi);
+
+        if ($show_rekap) {
             usort($absensi, function ($a, $b) {
                 return strcmp($a->tanggal, $b->tanggal);
             });
             $rekap_absensi = $this->m_siswa->get_rekap_absensi($tagihan->id_peserta, $date_from, $date_to);
 
-            // Status kuota: dibandingkan dengan target sesi tagihan ini (prorata = jml_pertemuan)
+            // Target dari tagihan kelas bulan rekap (prorata = jml_pertemuan bulan itu)
+            $target_sesi = $this->m_siswa->get_target_sesi($tagihan->id_peserta, date('n', $rekap_time), date('Y', $rekap_time));
             $total_hadir = isset($rekap_absensi->total_hadir) ? (int) $rekap_absensi->total_hadir : 0;
             $is_kuota_lengkap = ($total_hadir >= $target_sesi);
         }
@@ -302,7 +308,8 @@ class Trans extends CI_Controller
             'rekap_absensi'    => $rekap_absensi,
             'target_sesi'      => $target_sesi,
             'is_kuota_lengkap' => $is_kuota_lengkap,
-            'show_rekap'       => $show_rekap
+            'show_rekap'       => $show_rekap,
+            'periode_rekap'    => $periode_rekap
         ];
 
         $this->load->view('trans/print_invoice', $data);

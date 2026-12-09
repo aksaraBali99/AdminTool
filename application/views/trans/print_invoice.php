@@ -484,7 +484,7 @@ $is_kuota_lengkap = (bool) $is_kuota_lengkap;
                     </td>
                     <td class="invoice-info-cell">
                         <div class="section-title">Periode & Status Kuota</div>
-                        <div><strong>Periode:</strong> <?= html_escape($periode_label) ?></div>
+                        <div><strong>Rekap Kehadiran:</strong> <?= html_escape($periode_rekap) ?></div>
                         <div style="margin-top: 2px;"><strong>Status Kuota:</strong>
                             <span class="status-badge <?= $is_kuota_lengkap ? 'status-paid' : 'status-late' ?>">
                                 <?= $is_kuota_lengkap ? 'LENGKAP' : 'BELUM LENGKAP' ?> (<?= $total_hadir ?>/<?= $target_sesi ?> Sesi)
@@ -535,7 +535,7 @@ $is_kuota_lengkap = (bool) $is_kuota_lengkap;
                     <?php if (empty($absensi)) : ?>
                         <tr>
                             <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 16px;">
-                                Belum ada data absensi untuk periode <?= html_escape($periode_label) ?>.
+                                Belum ada data absensi untuk periode <?= html_escape($periode_rekap) ?>.
                             </td>
                         </tr>
                     <?php else : ?>
@@ -568,7 +568,7 @@ $is_kuota_lengkap = (bool) $is_kuota_lengkap;
             </table>
 
             <div class="footer">
-                <p>Rekap kehadiran ini dihasilkan secara otomatis oleh sistem berdasarkan periode tagihan <?= html_escape($periode_label) ?>.</p>
+                <p>Rekap kehadiran ini dihasilkan secara otomatis oleh sistem berdasarkan kehadiran bulan sebelumnya (<?= html_escape($periode_rekap) ?>).</p>
                 <p><?= isset($apk->nama_instansi) ? html_escape($apk->nama_instansi) : 'English Hub' ?> - Take Your English to The Next Level</p>
             </div>
         </div>
