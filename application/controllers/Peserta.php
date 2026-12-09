@@ -328,7 +328,10 @@ class Peserta extends CI_Controller
         $items = $this->input->post('items'); // Array of items
         $metode_pembayaran = $this->input->post('metode_pembayaran'); // Metode pembayaran
         $is_prorata = $this->input->post('is_prorata') ?: '0';
-        $jml_pertemuan = $this->input->post('jml_pertemuan') ?: 8;
+        // Prorata = sebagian bulan: jumlah pertemuan 1 s/d kuota bulanan
+        $this->load->model('m_siswa');
+        $jml_pertemuan = (int) ($this->input->post('jml_pertemuan') ?: M_siswa::MAX_SESI_PER_BULAN);
+        $jml_pertemuan = max(1, min($jml_pertemuan, M_siswa::MAX_SESI_PER_BULAN));
 
         if (empty($items) || !is_array($items)) {
             echo json_encode(['status' => 'error', 'message' => 'Tidak ada item tagihan']);
@@ -416,6 +419,11 @@ class Peserta extends CI_Controller
             'metode_pembayaran' => $metode_pembayaran // Simpan metode pembayaran
         );
 
+        // Tagihan dan item-nya disimpan dalam satu transaksi: tagihan tanpa
+        // item dianggap tagihan kelas (lihat M_tagihan::is_tagihan_kelas),
+        // jadi tidak boleh ada tagihan yang tersimpan tanpa item-nya.
+        $this->db->trans_start();
+
         $this->db->insert('tagihan', $invoice_data);
         $id_tagihan = $this->db->insert_id();
 
@@ -433,6 +441,12 @@ class Peserta extends CI_Controller
                 'subtotal' => $item['subtotal']
             );
             $this->db->insert('tagihan_detail', $detail_data);
+        }
+
+        $this->db->trans_complete();
+        if ($this->db->trans_status() === FALSE) {
+            echo json_encode(['status' => 'error', 'message' => 'Gagal menyimpan tagihan']);
+            return;
         }
 
         // Update WhatsApp log with combined info and breakdown

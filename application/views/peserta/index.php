@@ -289,7 +289,7 @@
                             <div class="col-md-6" id="section_jml_pertemuan" style="display: none;">
                                 <div class="form-group mb-0">
                                     <label>Jumlah Pertemuan</label>
-                                    <input type="number" name="jml_pertemuan" id="comb_jml_pertemuan" class="form-control" value="8" min="1">
+                                    <input type="number" name="jml_pertemuan" id="comb_jml_pertemuan" class="form-control" value="8" min="1" max="8">
                                 </div>
                             </div>
                         </div>

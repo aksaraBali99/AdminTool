@@ -3,6 +3,9 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 class M_siswa extends CI_Model
 {
+    // Monthly session quota for a regular (non-prorata) student.
+    const MAX_SESI_PER_BULAN = 8;
+
     // =============================================
     // MASTER LEVEL OPERATIONS
     // =============================================
@@ -236,6 +239,53 @@ class M_siswa extends CI_Model
                   
         $result = $this->db->query($sql, [$id_siswa, $start_date, $end_date])->row();
         return $result ? (int) $result->total_sesi : 0;
+    }
+
+    /**
+     * Session target for one tagihan: jml_pertemuan for a prorata invoice,
+     * otherwise the regular monthly quota. Prorata is part of a month, so it
+     * never goes above MAX_SESI_PER_BULAN.
+     */
+    public static function target_sesi_tagihan($tagihan)
+    {
+        if ($tagihan && (string) $tagihan->is_prorata === '1' && (int) $tagihan->jml_pertemuan > 0) {
+            return min((int) $tagihan->jml_pertemuan, self::MAX_SESI_PER_BULAN);
+        }
+
+        return self::MAX_SESI_PER_BULAN;
+    }
+
+    /**
+     * Session target for a student in a month, taken from that month's class
+     * invoice: a prorata student is capped at the sessions they were billed
+     * for. Without a class invoice the regular quota applies.
+     *
+     * "Class invoice" uses the same rule as M_tagihan::is_tagihan_kelas():
+     * it has a 'Biaya Kelas' item, or no items at all (the monthly Cron
+     * invoices). tagihan.tipe is not used because it is unreliable.
+     *
+     * Refunded invoices are ignored. If a month has several class invoices
+     * (e.g. a manual prorata invoice and Cron's regular one), the prorata
+     * invoice wins so the student's billed cap is not lost; otherwise the
+     * newest one.
+     */
+    public function get_target_sesi($id_siswa, $bulan, $tahun)
+    {
+        $sql = "SELECT t.is_prorata, t.jml_pertemuan
+                FROM tagihan t
+                WHERE t.id_peserta = ? AND t.bulan = ? AND t.tahun = ?
+                  AND t.status_bayar <> 'Refund'
+                  AND (
+                      EXISTS (SELECT 1 FROM tagihan_detail d
+                              WHERE d.id_tagihan = t.id_tagihan AND d.tipe_biaya = 'Biaya Kelas')
+                      OR NOT EXISTS (SELECT 1 FROM tagihan_detail d WHERE d.id_tagihan = t.id_tagihan)
+                  )
+                ORDER BY (t.is_prorata = '1') DESC, t.id_tagihan DESC
+                LIMIT 1";
+
+        $tagihan = $this->db->query($sql, [(int) $id_siswa, (int) $bulan, (int) $tahun])->row();
+
+        return self::target_sesi_tagihan($tagihan);
     }
     
     // =============================================

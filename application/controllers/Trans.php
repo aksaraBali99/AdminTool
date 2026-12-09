@@ -241,6 +241,8 @@ class Trans extends CI_Controller
 
     public function print_invoice($id_tagihan)
     {
+        $this->load->model('m_siswa');
+
         // Get tagihan details
         $this->db->select('t.*, p.nama_anak, p.nama_ortu, p.no_hp, p.alamat_ortu, p.email, jk.nama_kelas');
         $this->db->from('tagihan t');
@@ -258,6 +260,38 @@ class Trans extends CI_Controller
         $this->db->where('id_tagihan', $id_tagihan);
         $items = $this->db->get('tagihan_detail')->result();
 
+        // Nomor invoice: INV_<Bulan>_<Tahun>_<id_tagihan 4 digit>
+        $invoice_number = $this->m_tagihan->invoice_number($tagihan);
+
+        // Halaman 2: rekap absensi BULAN SEBELUMNYA (tagihan dibayar di muka,
+        // jadi yang bisa dilaporkan adalah pertemuan yang sudah berlangsung).
+        // Hanya untuk tagihan biaya kelas, dan hanya jika ada data absensi.
+        $rekap_time    = mktime(0, 0, 0, (int) $tagihan->bulan - 1, 1, (int) $tagihan->tahun);
+        $periode_rekap = date('F Y', $rekap_time);
+        $date_from     = date('Y-m-01', $rekap_time);
+        $date_to       = date('Y-m-t', $rekap_time);
+        $absensi = [];
+        $rekap_absensi = null;
+        $target_sesi = M_siswa::MAX_SESI_PER_BULAN;
+        $is_kuota_lengkap = false;
+
+        if (M_tagihan::is_tagihan_kelas($items)) {
+            $absensi = $this->m_siswa->get_absensi($tagihan->id_peserta, $date_from, $date_to);
+        }
+        $show_rekap = !empty($absensi);
+
+        if ($show_rekap) {
+            usort($absensi, function ($a, $b) {
+                return strcmp($a->tanggal, $b->tanggal);
+            });
+            $rekap_absensi = $this->m_siswa->get_rekap_absensi($tagihan->id_peserta, $date_from, $date_to);
+
+            // Target dari tagihan kelas bulan rekap (prorata = jml_pertemuan bulan itu)
+            $target_sesi = $this->m_siswa->get_target_sesi($tagihan->id_peserta, date('n', $rekap_time), date('Y', $rekap_time));
+            $total_hadir = isset($rekap_absensi->total_hadir) ? (int) $rekap_absensi->total_hadir : 0;
+            $is_kuota_lengkap = ($total_hadir >= $target_sesi);
+        }
+
         // Default company settings
         $apk = (object)[
             'nama_instansi' => 'English Hub',
@@ -266,9 +300,16 @@ class Trans extends CI_Controller
         ];
 
         $data = [
-            'tagihan' => $tagihan,
-            'items' => $items,
-            'apk' => $apk
+            'tagihan'          => $tagihan,
+            'items'            => $items,
+            'apk'              => $apk,
+            'invoice_number'   => $invoice_number,
+            'absensi'          => $absensi,
+            'rekap_absensi'    => $rekap_absensi,
+            'target_sesi'      => $target_sesi,
+            'is_kuota_lengkap' => $is_kuota_lengkap,
+            'show_rekap'       => $show_rekap,
+            'periode_rekap'    => $periode_rekap
         ];
 
         $this->load->view('trans/print_invoice', $data);
